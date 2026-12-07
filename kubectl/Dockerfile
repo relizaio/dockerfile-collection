@@ -1,24 +1,24 @@
-FROM --platform=$BUILDPLATFORM alpine:3.23.3@sha256:25109184c71bdad752c8312a8623239686a9a2071e8825f20acb8f2198c3f659 AS build-stage
+FROM --platform=$BUILDPLATFORM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS build-stage
 WORKDIR /build
 COPY . .
 ARG TARGETOS
 ARG TARGETARCH
 
-ADD https://dl.k8s.io/v1.33.7/kubernetes-client-linux-${TARGETARCH}.tar.gz ./kubernetes-client-linux-${TARGETARCH}.tar.gz
+ADD https://dl.k8s.io/v1.36.7/kubernetes-client-linux-${TARGETARCH}.tar.gz ./kubernetes-client-linux-${TARGETARCH}.tar.gz
 RUN sha512sum -c tools.${TARGETARCH}.sha512
 RUN tar -xzf kubernetes-client-linux-${TARGETARCH}.tar.gz && \
     mv kubernetes/client/bin/kubectl kubectl
 
-FROM alpine:3.23.3@sha256:25109184c71bdad752c8312a8623239686a9a2071e8825f20acb8f2198c3f659 AS release-stage
+FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS release-stage
 ARG TARGETARCH
 ARG CI_ENV=noci
 ARG GIT_COMMIT=git_commit_undefined
 ARG GIT_BRANCH=git_branch_undefined
 ARG VERSION=not_versioned
-ENV KUBECTL_VERSION=1.33.7
+ENV KUBECTL_VERSION=1.36.7
 
 USER root
-RUN apk add --no-cache ca-certificates && \
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates && \
     mkdir /app && \
     adduser -u 1000 -D apprunner && \
     chown apprunner:apprunner -R /app
