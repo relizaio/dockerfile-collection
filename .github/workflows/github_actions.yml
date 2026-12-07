@@ -177,6 +177,8 @@ jobs:
           enable_sbom: true
           source_code_sbom_type: 'none'
           enable_public_cosign_sigstore: 'true'
+          create_component: true
+          create_component_name: 'Reliza Kubectl'
   build-maven-postgresql:
     needs: detect
     if: needs.detect.outputs.maven_postgresql == 'true' || github.ref == 'refs/heads/main'
