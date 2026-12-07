@@ -158,26 +158,25 @@ jobs:
     needs: detect
     if: needs.detect.outputs.kubectl == 'true' || github.ref == 'refs/heads/main'
     permissions:
+      contents: read
       id-token: write
     name: Build And Push Reliza Kubectl
     runs-on: ubuntu-latest
     steps:
       - name: RelizaHub Build And Submit Reliza Kubectl Release
-        uses: relizaio/reliza-docker-action@a8ba201f314e111885f1ec036e8eeabcb02739be # v3.14
+        uses: relizaio/rearm-docker-action@7d6eb4703cca27b89d048203e06a34da7fa882a5 # v1.16.0
         with:
           registry_username: ${{ secrets.RELIZA_LIBRARY_DOCKER_LOGIN }}
           registry_password: ${{ secrets.RELIZA_LIBRARY_DOCKER_TOKEN }}
           registry_host: registry.relizahub.com
           image_namespace: registry.relizahub.com/library
           image_name: kubectl
-          reliza_api_id: ${{ secrets.RELIZA_KUBECTL_API_ID }}
-          reliza_api_key: ${{ secrets.RELIZA_KUBECTL_API_KEY }}
+          rearm_api_url: https://reliza.rearmhq.com
+          rearm_auth: github-oidc
           path: kubectl
-          push_to_rearm: 'true'
-          rearm_api_id: ${{ secrets.REARM_RELIZA_KUBECTL_API_ID }}
-          rearm_api_key: ${{ secrets.REARM_RELIZA_KUBECTL_API_KEY }}
+          enable_sbom: true
           source_code_sbom_type: 'none'
-          rearm_enable_public_cosign_sigstore: 'true'
+          enable_public_cosign_sigstore: 'true'
   build-maven-postgresql:
     needs: detect
     if: needs.detect.outputs.maven_postgresql == 'true' || github.ref == 'refs/heads/main'
