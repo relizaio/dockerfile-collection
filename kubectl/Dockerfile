@@ -18,7 +18,7 @@ ARG VERSION=not_versioned
 ENV KUBECTL_VERSION=1.36.7
 
 USER root
-RUN apk upgrade --no-cache && apk add --no-cache ca-certificates && \
+RUN apk add --no-cache ca-certificates && \
     mkdir /app && \
     adduser -u 1000 -D apprunner && \
     chown apprunner:apprunner -R /app
