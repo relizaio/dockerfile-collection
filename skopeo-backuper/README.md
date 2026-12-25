@@ -13,10 +13,17 @@ Alpine-based container image for backing up Kubernetes container images to S3 us
 
 ## Included Tools
 
-- **Skopeo** - Container image copy and backup
-- **kubectl v1.33.7** - Kubernetes cluster interaction
-- **AWS CLI v2.33.15** - S3 upload
+- **Skopeo v1.25.2** - Container image copy and backup
+- **kubectl v1.36.8** - Kubernetes cluster interaction
+- **AWS CLI v2.44.0** - S3 upload
 - **OpenSSL** - Encryption
+
+Skopeo and kubectl are compiled in the Dockerfile from their unmodified release
+modules, with a current Go toolchain and raised `golang.org/x/*`, OpenTelemetry
+and go-jose modules, because the published binaries carry known advisories. To
+bump either tool, change its version in the Dockerfile (for kubectl also
+`KUBECTL_GIT_COMMIT`, `KUBECTL_BUILD_DATE`, the runtime `KUBECTL_VERSION` and, if
+upstream changed it, `kubectl/main.go`).
 
 ## Required Environment Variables
 
