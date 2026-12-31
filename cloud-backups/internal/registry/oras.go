@@ -28,6 +28,17 @@ func New(host, authDir string, plainHTTP bool) *OrasClient {
 	return &OrasClient{host: host, authDir: authDir, plainHTTP: plainHTTP}
 }
 
+// backupArgs builds the `oras backup` command line. Without --include-referrers oras
+// leaves out everything attached to an artifact (SBOMs, attestations, signatures stored
+// as referrers) and still reports success. `oras restore` restores them by default.
+func (c *OrasClient) backupArgs(fullPath, output string) []string {
+	args := []string{"backup", fullPath, "--output", output, "--include-referrers"}
+	if c.plainHTTP {
+		args = append(args, "--plain-http")
+	}
+	return args
+}
+
 // Backup runs `oras backup` and streams the resulting tar archive to out.
 func (c *OrasClient) Backup(ctx context.Context, registryPath string, out io.Writer) error {
 	fullPath := fmt.Sprintf("%s/%s", c.host, registryPath)
@@ -50,11 +61,7 @@ func (c *OrasClient) Backup(ctx context.Context, registryPath string, out io.Wri
 	}
 	defer os.Remove(virtualTarPath)
 
-	backupArgs := []string{"backup", fullPath, "--output", virtualTarPath}
-	if c.plainHTTP {
-		backupArgs = append(backupArgs, "--plain-http")
-	}
-	cmd := exec.CommandContext(ctx, "oras", backupArgs...)
+	cmd := exec.CommandContext(ctx, "oras", c.backupArgs(fullPath, virtualTarPath)...)
 	cmd.ExtraFiles = []*os.File{osWriter}
 	cmd.Env = append(os.Environ(), fmt.Sprintf("DOCKER_CONFIG=%s", c.authDir))
 

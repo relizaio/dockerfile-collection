@@ -31,6 +31,8 @@ cloud-backup pg audit-rotate     # Rotate a write-only audit table: archive + dr
 
 Streams OCI artifact tarballs from a registry to cloud storage using `oras`. Output uses **deterministic naming**: the last path segment of each repository becomes the filename. Output format: `{repo-name}.tar.gz[.age]`. Re-running a backup overwrites the previous file. With `--append-rolling-months` the suffix `-{YYYY-MM}` is appended before the extension, yielding `{repo-name}-{YYYY-MM}.tar.gz[.age]`.
 
+A backup holds every tagged artifact of the repository together with its referrers (attached SBOMs, attestations and signatures), and a restore puts them back. Artifacts that have no tag and are not attached to a tagged one are not included.
+
 ### OCI flags
 
 | Flag | Env Variable | Description | Default |

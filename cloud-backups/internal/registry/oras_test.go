@@ -2,6 +2,7 @@ package registry
 
 import (
 	"bytes"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -159,5 +160,18 @@ Error: failed to find tags: Get "https://reg/v2/org/repo/tags/list?last=x&n=100&
 				t.Errorf("repositoryAbsent: got %v want %v\nlogs: %s", got, tc.want, tc.logs)
 			}
 		})
+	}
+}
+
+func TestBackupArgs(t *testing.T) {
+	for _, plainHTTP := range []bool{false, true} {
+		args := New("registry.example.com", "/auth", plainHTTP).backupArgs("registry.example.com/ns/repo", "/tmp/out.tar")
+		want := []string{"backup", "registry.example.com/ns/repo", "--output", "/tmp/out.tar", "--include-referrers"}
+		if plainHTTP {
+			want = append(want, "--plain-http")
+		}
+		if !slices.Equal(args, want) {
+			t.Errorf("plainHTTP=%v: got %q want %q", plainHTTP, args, want)
+		}
 	}
 }
